@@ -1,0 +1,989 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ETF Portfolio DNA</title>
+  <meta name="description" content="ETF Portfolio DNA — a research-inspired concept page for decoding active ETF portfolio changes, style drift, and conviction signals." />
+  <style>
+    :root {
+      --bg: #070b14;
+      --bg-2: #0b1220;
+      --panel: rgba(255,255,255,0.08);
+      --panel-strong: rgba(255,255,255,0.12);
+      --border: rgba(255,255,255,0.14);
+      --text: rgba(245,248,255,0.96);
+      --muted: rgba(218,225,242,0.68);
+      --soft: rgba(218,225,242,0.48);
+      --accent: #9fc3ff;
+      --accent-2: #92f0d1;
+      --accent-3: #c5b6ff;
+      --shadow: 0 20px 80px rgba(0,0,0,0.35);
+      --radius-xl: 30px;
+      --radius-lg: 22px;
+      --radius-md: 16px;
+      --max: 1220px;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 15% 18%, rgba(159,195,255,0.18), transparent 28%),
+        radial-gradient(circle at 82% 24%, rgba(146,240,209,0.12), transparent 24%),
+        radial-gradient(circle at 50% 100%, rgba(197,182,255,0.10), transparent 30%),
+        linear-gradient(180deg, #08101b 0%, #070b14 42%, #0a1020 100%);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background:
+        linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px);
+      background-size: 44px 44px;
+      mask-image: radial-gradient(circle at center, black 38%, transparent 88%);
+      opacity: 0.18;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    img { max-width: 100%; display: block; }
+
+    .wrap {
+      width: min(calc(100% - 32px), var(--max));
+      margin: 0 auto;
+    }
+
+    .glass {
+      background: linear-gradient(180deg, rgba(255,255,255,0.10), rgba(255,255,255,0.05));
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(26px) saturate(140%);
+      -webkit-backdrop-filter: blur(26px) saturate(140%);
+    }
+
+    .topbar {
+      position: sticky;
+      top: 16px;
+      z-index: 20;
+      padding-top: 16px;
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      padding: 14px 18px;
+      border-radius: 999px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-badge {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, rgba(159,195,255,0.95), rgba(146,240,209,0.82));
+      box-shadow: 0 0 40px rgba(159,195,255,0.35);
+      position: relative;
+    }
+
+    .brand-badge::after {
+      content: "";
+      position: absolute;
+      inset: 8px;
+      border-radius: 50%;
+      border: 1px solid rgba(255,255,255,0.72);
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .nav-links a:hover { color: var(--text); }
+
+    .button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 18px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,0.16);
+      color: var(--text);
+      font-weight: 600;
+      transition: transform 0.25s ease, background 0.25s ease, border-color 0.25s ease;
+    }
+
+    .button:hover {
+      transform: translateY(-1px);
+      border-color: rgba(255,255,255,0.28);
+    }
+
+    .button.primary {
+      background: linear-gradient(135deg, rgba(159,195,255,0.22), rgba(197,182,255,0.18));
+    }
+
+    .button.secondary {
+      background: rgba(255,255,255,0.05);
+      color: var(--muted);
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      color: var(--muted);
+      font-size: 0.88rem;
+      letter-spacing: 0.02em;
+    }
+
+    .eyebrow::before {
+      content: "";
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      box-shadow: 0 0 20px rgba(159,195,255,0.55);
+    }
+
+    .hero {
+      padding: 72px 0 44px;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.08fr 0.92fr;
+      gap: 28px;
+      align-items: center;
+    }
+
+    .hero-copy h1 {
+      margin: 18px 0 18px;
+      font-size: clamp(3rem, 7vw, 6.2rem);
+      line-height: 0.94;
+      letter-spacing: -0.06em;
+      max-width: 10ch;
+    }
+
+    .hero-copy p {
+      margin: 0;
+      max-width: 640px;
+      color: var(--muted);
+      font-size: clamp(1rem, 1.4vw, 1.2rem);
+      line-height: 1.75;
+    }
+
+    .hero-copy .sub-cn {
+      margin-top: 16px;
+      color: var(--soft);
+      font-size: 0.98rem;
+    }
+
+    .cta-row {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-top: 28px;
+    }
+
+    .hero-art {
+      position: relative;
+      min-height: 560px;
+      display: grid;
+      place-items: center;
+    }
+
+    .orb {
+      position: absolute;
+      width: 420px;
+      height: 420px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, rgba(255,255,255,0.32), rgba(159,195,255,0.18) 30%, rgba(197,182,255,0.12) 52%, transparent 72%);
+      filter: blur(6px);
+      opacity: 0.95;
+    }
+
+    .float-card {
+      position: absolute;
+      padding: 18px 18px 16px;
+      border-radius: 24px;
+      width: 240px;
+    }
+
+    .float-card h4,
+    .signal-card h4,
+    .compare-card h4,
+    .decoder-card h4,
+    .vision-card h4,
+    .about-card h4,
+    .feature-card h4 {
+      margin: 0 0 8px;
+      font-size: 1rem;
+      letter-spacing: -0.03em;
+    }
+
+    .float-card p,
+    .signal-card p,
+    .compare-card p,
+    .decoder-card p,
+    .vision-card p,
+    .about-card p,
+    .feature-card p {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.65;
+      font-size: 0.94rem;
+    }
+
+    .float-card small,
+    .metric small {
+      color: var(--soft);
+      display: block;
+      margin-top: 8px;
+      font-size: 0.82rem;
+    }
+
+    .float-card.one { top: 38px; left: 12px; }
+    .float-card.two { top: 130px; right: 14px; }
+    .float-card.three { bottom: 66px; left: 48px; }
+    .float-card.four { bottom: 8px; right: 28px; }
+
+    .hero-core {
+      position: relative;
+      width: min(100%, 420px);
+      aspect-ratio: 1;
+      border-radius: 34px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+    }
+
+    .hero-core::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at top left, rgba(159,195,255,0.22), transparent 34%), radial-gradient(circle at bottom right, rgba(146,240,209,0.16), transparent 30%);
+      pointer-events: none;
+    }
+
+    .hero-core .label {
+      position: relative;
+      color: var(--soft);
+      font-size: 0.85rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .hero-core .big {
+      position: relative;
+      font-size: clamp(2.7rem, 7vw, 4rem);
+      letter-spacing: -0.07em;
+      line-height: 0.95;
+      margin: 14px 0 0;
+    }
+
+    .metric-grid {
+      position: relative;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 20px;
+    }
+
+    .metric {
+      padding: 14px;
+      border-radius: 18px;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.12);
+    }
+
+    .metric strong {
+      display: block;
+      font-size: 1.3rem;
+      letter-spacing: -0.04em;
+      margin-bottom: 6px;
+    }
+
+    section {
+      padding: 44px 0;
+    }
+
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 20px;
+      align-items: end;
+      margin-bottom: 24px;
+    }
+
+    .section-head h2 {
+      margin: 0;
+      font-size: clamp(2rem, 4vw, 3.4rem);
+      line-height: 0.98;
+      letter-spacing: -0.05em;
+      max-width: 9ch;
+    }
+
+    .section-head p {
+      margin: 0;
+      max-width: 560px;
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    .feature-grid,
+    .signal-grid,
+    .vision-grid,
+    .about-grid {
+      display: grid;
+      gap: 18px;
+    }
+
+    .feature-grid {
+      grid-template-columns: repeat(4, 1fr);
+    }
+
+    .signal-grid {
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    .vision-grid {
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    .about-grid {
+      grid-template-columns: 1.2fr 0.8fr;
+    }
+
+    .feature-card,
+    .signal-card,
+    .compare-card,
+    .decoder-card,
+    .vision-card,
+    .about-card {
+      border-radius: 26px;
+      padding: 22px;
+      transition: transform 0.3s ease, border-color 0.3s ease, background 0.3s ease;
+    }
+
+    .feature-card:hover,
+    .signal-card:hover,
+    .compare-card:hover,
+    .decoder-card:hover,
+    .vision-card:hover,
+    .about-card:hover,
+    .float-card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(255,255,255,0.24);
+    }
+
+    .kicker {
+      display: inline-flex;
+      margin-bottom: 12px;
+      color: var(--soft);
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .signal-meta,
+    .compare-meta,
+    .decoder-tags,
+    .vision-list {
+      margin-top: 16px;
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .tag {
+      padding: 8px 11px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.1);
+      color: var(--muted);
+      font-size: 0.82rem;
+    }
+
+    .signal-value,
+    .compare-value {
+      font-size: 2rem;
+      letter-spacing: -0.06em;
+      margin: 18px 0 10px;
+    }
+
+    .compare-panel {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 18px;
+      margin-top: 10px;
+    }
+
+    .compare-score {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 14px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      color: var(--muted);
+    }
+
+    .compare-score:last-child { border-bottom: 0; }
+
+    .compare-score strong {
+      color: var(--text);
+      font-size: 0.98rem;
+    }
+
+    .decoder-layout {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 18px;
+    }
+
+    .decoder-card ul {
+      list-style: none;
+      padding: 0;
+      margin: 16px 0 0;
+      display: grid;
+      gap: 10px;
+    }
+
+    .decoder-card li {
+      padding: 11px 12px;
+      border-radius: 14px;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.08);
+      color: var(--muted);
+      line-height: 1.45;
+      font-size: 0.92rem;
+    }
+
+    .vision-card {
+      min-height: 220px;
+    }
+
+    .vision-list span {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 999px;
+      color: var(--muted);
+      border: 1px solid rgba(255,255,255,0.1);
+      background: rgba(255,255,255,0.04);
+      font-size: 0.82rem;
+    }
+
+    .footer {
+      padding: 22px 0 54px;
+      color: var(--soft);
+      font-size: 0.92rem;
+    }
+
+    .footer-bar {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      align-items: center;
+      padding: 16px 20px;
+      border-radius: 22px;
+    }
+
+    .footer-links {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(24px);
+      transition: opacity 0.9s ease, transform 0.9s ease;
+    }
+
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (max-width: 1100px) {
+      .hero-grid,
+      .about-grid,
+      .compare-panel,
+      .decoder-layout,
+      .feature-grid,
+      .signal-grid,
+      .vision-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .hero-grid { align-items: start; }
+      .hero-art { min-height: 500px; }
+    }
+
+    @media (max-width: 820px) {
+      .topbar { top: 10px; }
+      .nav {
+        border-radius: 28px;
+        padding: 14px;
+        align-items: flex-start;
+      }
+      .nav-links { display: none; }
+      .hero { padding-top: 44px; }
+      .hero-grid,
+      .feature-grid,
+      .signal-grid,
+      .vision-grid,
+      .about-grid,
+      .compare-panel,
+      .decoder-layout {
+        grid-template-columns: 1fr;
+      }
+      .section-head {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      .hero-art {
+        min-height: 520px;
+      }
+      .float-card.one { top: 14px; left: 0; }
+      .float-card.two { top: 88px; right: 0; }
+      .float-card.three { bottom: 84px; left: 8px; }
+      .float-card.four { bottom: 10px; right: 6px; }
+      .float-card {
+        width: min(240px, 68vw);
+      }
+      .footer-bar {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="topbar wrap">
+    <nav class="nav glass">
+      <a class="brand" href="#top">
+        <span class="brand-badge"></span>
+        <span>ETF Portfolio DNA</span>
+      </a>
+      <div class="nav-links">
+        <a href="#dna">DNA</a>
+        <a href="#why">Why</a>
+        <a href="#signals">Signals</a>
+        <a href="#compare">Compare</a>
+        <a href="#decoder">Decoder</a>
+        <a href="#vision">Vision</a>
+        <a href="#about">About</a>
+      </div>
+      <a class="button primary" href="#signals">Explore Concept</a>
+    </nav>
+  </div>
+
+  <main id="top">
+    <section class="hero wrap reveal">
+      <div class="hero-grid">
+        <div class="hero-copy">
+          <span class="eyebrow glass">Research-inspired concept page</span>
+          <h1>ETF Portfolio DNA</h1>
+          <p>
+            Read how active ETFs evolve — through holdings changes, sector drift,
+            concentration shifts, and conviction signals.
+          </p>
+          <p class="sub-cn">
+            不只看持有什麼，更看它如何改變。這是一個把主動式 ETF 持股異動，
+            轉譯成風格漂移、配置方向與操盤訊號的概念頁原型。
+          </p>
+          <div class="cta-row">
+            <a class="button primary" href="#signals">View Signals</a>
+            <a class="button secondary" href="#compare">Compare ETFs</a>
+          </div>
+        </div>
+
+        <div class="hero-art">
+          <div class="orb"></div>
+
+          <div class="float-card glass one">
+            <h4>Concentration Shift</h4>
+            <p>A quiet rise in portfolio concentration can reveal stronger conviction before the headline return does.</p>
+            <small>Signal cluster / illustrative</small>
+          </div>
+
+          <div class="float-card glass two">
+            <h4>Sector Drift</h4>
+            <p>ETF behavior becomes more legible when changes are framed as directional exposure, not isolated trades.</p>
+            <small>Allocation narrative</small>
+          </div>
+
+          <div class="hero-core glass">
+            <div>
+              <div class="label">Concept layer</div>
+              <div class="big">Beyond static holdings</div>
+            </div>
+            <div class="metric-grid">
+              <div class="metric">
+                <strong>+1.8σ</strong>
+                <div>Style Drift</div>
+                <small>Illustrative signal intensity</small>
+              </div>
+              <div class="metric">
+                <strong>62%</strong>
+                <div>Core concentration</div>
+                <small>Top-weight share mockup</small>
+              </div>
+              <div class="metric">
+                <strong>Fast</strong>
+                <div>Rebalance pace</div>
+                <small>Recent change cadence</small>
+              </div>
+              <div class="metric">
+                <strong>High</strong>
+                <div>Conviction signal</div>
+                <small>Research prototype only</small>
+              </div>
+            </div>
+          </div>
+
+          <div class="float-card glass three">
+            <h4>Conviction Change</h4>
+            <p>Repeated adds to the same cluster may matter more than a single new name in isolation.</p>
+            <small>Pattern-focused reading</small>
+          </div>
+
+          <div class="float-card glass four">
+            <h4>Rebalance Decoder</h4>
+            <p>Added, increased, reduced, removed — translated into readable portfolio behavior.</p>
+            <small>Mock interface only</small>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="why" class="wrap reveal">
+      <div class="section-head">
+        <h2>Why static holdings are not enough.</h2>
+        <p>
+          Most ETF pages show a snapshot. This concept focuses on motion: what changed,
+          how quickly it changed, and whether the portfolio is quietly becoming more concentrated,
+          more thematic, or more assertive in market stance.
+        </p>
+      </div>
+
+      <div class="feature-grid">
+        <article class="feature-card glass">
+          <span class="kicker">Snapshot</span>
+          <h4>Static holdings are only the surface.</h4>
+          <p>A top-holdings list says what is there. It does not explain what is shifting underneath.</p>
+        </article>
+        <article class="feature-card glass">
+          <span class="kicker">Intent</span>
+          <h4>Portfolio change can reveal intent.</h4>
+          <p>New adds, repeated increases, or strategic trims may describe the manager's evolving thesis.</p>
+        </article>
+        <article class="feature-card glass">
+          <span class="kicker">Concentration</span>
+          <h4>Risk can rise quietly.</h4>
+          <p>An ETF can become more concentrated long before a simple daily return screen makes that visible.</p>
+        </article>
+        <article class="feature-card glass">
+          <span class="kicker">Drift</span>
+          <h4>Sector drift changes the story.</h4>
+          <p>Style drift and exposure rotation can redefine what an active ETF really represents over time.</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="signals" class="wrap reveal">
+      <div class="section-head">
+        <h2>DNA signals.</h2>
+        <p>
+          A premium concept interface for reading active ETF behavior as a set of interpretable signals,
+          rather than a dense wall of holdings data.
+        </p>
+      </div>
+
+      <div class="signal-grid">
+        <article class="signal-card glass">
+          <span class="kicker">Signal 01</span>
+          <h4>Concentration Shift</h4>
+          <div class="signal-value">+6.4%</div>
+          <p>The portfolio appears to be leaning more heavily into a tighter core of high-conviction positions.</p>
+          <div class="signal-meta">
+            <span class="tag">Core weight rising</span>
+            <span class="tag">Conviction-sensitive</span>
+          </div>
+        </article>
+
+        <article class="signal-card glass">
+          <span class="kicker">Signal 02</span>
+          <h4>Sector Tilt</h4>
+          <div class="signal-value">AI ↑</div>
+          <p>Recent changes suggest a stronger bias toward growth-linked technology and adjacent supply chains.</p>
+          <div class="signal-meta">
+            <span class="tag">Exposure drift</span>
+            <span class="tag">Narrative-led</span>
+          </div>
+        </article>
+
+        <article class="signal-card glass">
+          <span class="kicker">Signal 03</span>
+          <h4>Conviction Change</h4>
+          <div class="signal-value">High</div>
+          <p>Repeated adds to related themes may indicate more than maintenance — they may indicate emphasis.</p>
+          <div class="signal-meta">
+            <span class="tag">Add frequency</span>
+            <span class="tag">Cluster behavior</span>
+          </div>
+        </article>
+
+        <article class="signal-card glass">
+          <span class="kicker">Signal 04</span>
+          <h4>New Position Activity</h4>
+          <div class="signal-value">4 new</div>
+          <p>Fresh names can act as early markers of thematic expansion, testing, or style migration.</p>
+          <div class="signal-meta">
+            <span class="tag">Watchlist trigger</span>
+            <span class="tag">Prototype metric</span>
+          </div>
+        </article>
+
+        <article class="signal-card glass">
+          <span class="kicker">Signal 05</span>
+          <h4>Exit / Trim Intensity</h4>
+          <div class="signal-value">Moderate</div>
+          <p>Trims and removals matter most when they appear concentrated in the same defensive or legacy cluster.</p>
+          <div class="signal-meta">
+            <span class="tag">Capital recycling</span>
+            <span class="tag">Behavioral read</span>
+          </div>
+        </article>
+
+        <article class="signal-card glass">
+          <span class="kicker">Signal 06</span>
+          <h4>Daily Move Context</h4>
+          <div class="signal-value">Contextual</div>
+          <p>A single-day ETF return matters more when paired with concurrent changes in concentration and exposure.</p>
+          <div class="signal-meta">
+            <span class="tag">Beyond price</span>
+            <span class="tag">Interpretive layer</span>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section id="compare" class="wrap reveal">
+      <div class="section-head">
+        <h2>Compare 00403A and 00981A.</h2>
+        <p>
+          Not as a basic price board, but as two evolving portfolio behaviors. The comparison below is illustrative
+          and uses mock interface values only.
+        </p>
+      </div>
+
+      <div class="compare-panel">
+        <article class="compare-card glass">
+          <span class="kicker">Featured ETF</span>
+          <h4>00403A</h4>
+          <p>Illustrative reading: steadier portfolio expression with selective increases around a defined core.</p>
+          <div class="compare-meta">
+            <span class="tag">Mock interface</span>
+            <span class="tag">Research framing</span>
+          </div>
+          <div class="compare-score"><span>Concentration</span><strong>Measured rise</strong></div>
+          <div class="compare-score"><span>Rebalance pace</span><strong>Disciplined</strong></div>
+          <div class="compare-score"><span>Growth tilt</span><strong>Moderate</strong></div>
+          <div class="compare-score"><span>AI exposure</span><strong>Selective</strong></div>
+          <div class="compare-score"><span>Recent style drift</span><strong>Contained</strong></div>
+        </article>
+
+        <article class="compare-card glass">
+          <span class="kicker">Featured ETF</span>
+          <h4>00981A</h4>
+          <p>Illustrative reading: faster portfolio adaptation with stronger thematic emphasis and visible style drift.</p>
+          <div class="compare-meta">
+            <span class="tag">Mock interface</span>
+            <span class="tag">Concept comparison</span>
+          </div>
+          <div class="compare-score"><span>Concentration</span><strong>Sharper rise</strong></div>
+          <div class="compare-score"><span>Rebalance pace</span><strong>Faster</strong></div>
+          <div class="compare-score"><span>Growth tilt</span><strong>Higher</strong></div>
+          <div class="compare-score"><span>AI exposure</span><strong>More aggressive</strong></div>
+          <div class="compare-score"><span>Recent style drift</span><strong>More visible</strong></div>
+        </article>
+      </div>
+    </section>
+
+    <section id="decoder" class="wrap reveal">
+      <div class="section-head">
+        <h2>Decode the rebalance.</h2>
+        <p>
+          Portfolio changes become easier to read when translated from raw updates into simple behavioral language.
+          The examples below are generic labels rather than verified live holdings.
+        </p>
+      </div>
+
+      <div class="decoder-layout">
+        <article class="decoder-card glass">
+          <span class="kicker">Added</span>
+          <h4>New positions</h4>
+          <ul>
+            <li>AI server supplier</li>
+            <li>Semiconductor equipment chain</li>
+            <li>High-beta software infrastructure</li>
+          </ul>
+        </article>
+
+        <article class="decoder-card glass">
+          <span class="kicker">Increased</span>
+          <h4>Weight raised</h4>
+          <ul>
+            <li>Core chip design exposure</li>
+            <li>Advanced packaging ecosystem</li>
+            <li>HPC-linked manufacturing name</li>
+          </ul>
+        </article>
+
+        <article class="decoder-card glass">
+          <span class="kicker">Reduced</span>
+          <h4>Trimmed positions</h4>
+          <ul>
+            <li>Defensive financials</li>
+            <li>Yield-oriented legacy holding</li>
+            <li>Non-core cyclical allocation</li>
+          </ul>
+        </article>
+
+        <article class="decoder-card glass">
+          <span class="kicker">Removed</span>
+          <h4>Exited names</h4>
+          <ul>
+            <li>Legacy cyclical position</li>
+            <li>Lower-conviction defensive sleeve</li>
+            <li>Theme with weaker follow-through</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <section id="vision" class="wrap reveal">
+      <div class="section-head">
+        <h2>Where this concept could go next.</h2>
+        <p>
+          ETF Portfolio DNA is presented as a research-inspired prototype. The goal is not to overclaim completion,
+          but to show a believable path from concept page to richer monitoring interface.
+        </p>
+      </div>
+
+      <div class="vision-grid">
+        <article class="vision-card glass">
+          <span class="kicker">Digest layer</span>
+          <h4>Daily change brief</h4>
+          <p>A concise summary of new positions, trims, exits, concentration moves, and recent market context.</p>
+          <div class="vision-list">
+            <span>Daily digest</span>
+            <span>Readable summary</span>
+          </div>
+        </article>
+
+        <article class="vision-card glass">
+          <span class="kicker">Alert layer</span>
+          <h4>Style drift alerts</h4>
+          <p>Highlight when an active ETF appears to be rotating faster, becoming more thematic, or raising conviction.</p>
+          <div class="vision-list">
+            <span>Drift alert</span>
+            <span>Concentration watch</span>
+          </div>
+        </article>
+
+        <article class="vision-card glass">
+          <span class="kicker">Fingerprint layer</span>
+          <h4>Manager style fingerprint</h4>
+          <p>Build a longer-horizon profile of how each ETF behaves across adds, trims, and thematic rotations.</p>
+          <div class="vision-list">
+            <span>Behavior profile</span>
+            <span>Longitudinal read</span>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section id="about" class="wrap reveal">
+      <div class="about-grid">
+        <article class="about-card glass">
+          <span class="kicker">About the project</span>
+          <h4>Research-inspired. Product-aware.</h4>
+          <p>
+            This page is a concept prototype for understanding active ETF portfolio behavior beyond static holdings.
+            It focuses on holdings changes, allocation drift, concentration, rebalance interpretation, and readable signals.
+            It is designed as a premium showcase page first, with room to evolve into a richer monitoring interface later.
+          </p>
+          <div class="signal-meta">
+            <span class="tag">Research prototype</span>
+            <span class="tag">Mock data used</span>
+            <span class="tag">Portfolio behavior focus</span>
+          </div>
+        </article>
+
+        <article class="about-card glass">
+          <span class="kicker">中文補充</span>
+          <h4>把持股異動翻譯成投資訊號</h4>
+          <p>
+            這不是一般的 ETF 報價頁，而是一個把主動式 ETF 持股變動、產業偏移、集中度改變，
+            轉譯成更容易理解的配置語言與風格訊號的概念頁原型。
+          </p>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer wrap reveal">
+    <div class="footer-bar glass">
+      <div>ETF Portfolio DNA · Research-inspired prototype · Mock data used</div>
+      <div class="footer-links">
+        <a href="#top">Top</a>
+        <a href="#about">About</a>
+        <a href="#signals">Signals</a>
+        <a href="https://github.com" target="_blank" rel="noreferrer">GitHub</a>
+        <a href="mailto:hello@example.com">Contact</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+        }
+      });
+    }, { threshold: 0.12 });
+
+    document.querySelectorAll('.reveal').forEach((el) => observer.observe(el));
+  </script>
+</body>
+</html>
